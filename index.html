@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Talent & Competitor Insights</title>
 
-  <!-- Fonts (match your existing dashboard look) -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900;1,200..900&display=swap" rel="stylesheet">
 
   <style>
     :root{
@@ -56,7 +56,7 @@
       margin:0 auto;
       display:grid;
       gap:20px;
-      padding-bottom:36px;
+      padding-bottom:26px;
     }
 
     h1,h2{
@@ -68,25 +68,28 @@
     h1{
       font-family:"Unbounded", sans-serif;
       font-weight:650;
-      font-size:clamp(20px,2.2vw,26px);
-      margin:0;
-      line-height:1.1;
+      font-size:clamp(22px,2.7vw,32px);
+      line-height:1.08;
+      text-align:center;
     }
 
     .subtitle{
-      margin-top:8px;
+      margin-top:10px;
       color:var(--muted);
       font-size:13px;
       letter-spacing:.04em;
-      line-height:1.35;
-      max-width:880px;
+      line-height:1.4;
+      text-align:center;
+      max-width:900px;
+      margin-left:auto;
+      margin-right:auto;
     }
 
     .accent-line{
       height:3px;
-      width:min(520px, 62%);
+      width:min(520px, 78vw);
       background:linear-gradient(90deg, transparent, var(--accent), transparent);
-      margin:14px 0 0;
+      margin:14px auto 0;
       border-radius:999px;
       opacity:.95;
     }
@@ -106,45 +109,33 @@
       border-color: rgba(255,255,255,.18);
     }
 
-    /* ===== Header (new layout per your spec) ===== */
-    .headerTop{
-      display:flex;
-      align-items:center;
-      justify-content:flex-start;
-      gap:14px;
-    }
-    .headerLogo{
-      height:30px;
-      width:auto;
-      display:block;
-      filter: drop-shadow(0 16px 30px rgba(0,0,0,.35));
-      opacity:.96;
-      flex:0 0 auto;
-    }
-    .headerText{
+    /* ===== Centered hero header ===== */
+    .heroHeader{
       display:flex;
       flex-direction:column;
-      align-items:flex-start;
+      align-items:center;
       justify-content:center;
-      min-width:0;
+      gap:0;
+      padding:6px 8px 4px;
+    }
+    .heroLogo{
+      height:54px;
+      width:auto;
+      display:block;
+      filter: drop-shadow(0 22px 40px rgba(0,0,0,.45));
+      opacity:.98;
+      margin-top:2px;
     }
 
-    .headerFiltersRow{
+    .filtersRow{
       display:flex;
       align-items:flex-end;
-      justify-content:space-between;
-      gap:14px;
-      margin-top:16px;
-      flex-wrap:wrap;
-    }
-
-    .filters{
-      display:flex;
+      justify-content:center;
       gap:12px;
       flex-wrap:wrap;
-      align-items:flex-end;
-      justify-content:flex-start;
+      margin-top:16px;
     }
+
     .filter{
       display:flex;
       flex-direction:column;
@@ -157,6 +148,7 @@
       text-transform:uppercase;
       color:rgba(255,255,255,.55);
       font-weight:800;
+      text-align:left;
     }
     .filter select{
       appearance:none;
@@ -176,12 +168,17 @@
       box-shadow: 0 0 0 2px rgba(247,142,98,.15);
     }
 
+    .stampRow{
+      display:flex;
+      justify-content:flex-end;
+      margin-top:12px;
+    }
     .stamp{
       font-size:11px;
       letter-spacing:.14em;
       text-transform:uppercase;
       color:rgba(255,255,255,.55);
-      display:flex;
+      display:inline-flex;
       gap:10px;
       align-items:center;
       padding:8px 12px;
@@ -189,7 +186,6 @@
       background: rgba(0,0,0,.10);
       border: 1px solid rgba(255,255,255,.10);
       white-space:nowrap;
-      margin-left:auto;
     }
 
     /* ===== Layout rows ===== */
@@ -372,7 +368,7 @@
       flex-wrap:wrap;
       justify-content:flex-end;
       gap:8px;
-      max-width: 330px;
+      max-width: 340px;
     }
     .pill{
       display:inline-flex;
@@ -539,7 +535,7 @@
       letter-spacing:.06em;
     }
 
-    /* Powered by footer (replace bottom info bar) */
+    /* Powered by footer */
     .powered-by{
       display:flex;
       justify-content:center;
@@ -555,15 +551,16 @@
     .powered-by img{ height:22px; opacity:.9; }
 
     /* Responsive */
+    @media (max-width: 1040px){
+      .filter{ min-width:170px; }
+    }
     @media (max-width: 960px){
       .grid2{ grid-template-columns: 1fr; }
       .compGrid{ grid-template-columns: 1fr; }
       .insightsStrip{ grid-template-columns: 1fr; }
       .mapShell{ min-height: 520px; }
-      .filter{ min-width: 160px; }
-      .stamp{ margin-left:0; }
+      .filter{ min-width:160px; }
     }
-
     @media (prefers-reduced-motion: reduce){
       .dot{ animation:none !important; }
       .card{ transition:none !important; }
@@ -577,22 +574,19 @@
 <body>
   <div class="wrap">
 
-    <!-- 1) Header -->
+    <!-- Header (centralised: logo up top, orange line, heading + sub) -->
     <div class="card">
-      <div class="headerTop">
-        <img class="headerLogo" src="PSG Logo - White With Orange (1).png" alt="Pole Star Global" />
-        <div class="headerText">
+      <div class="heroHeader">
+        <img class="heroLogo" src="PSG Logo - White With Orange (1).png" alt="Pole Star Global" />
+        <div class="accent-line" aria-hidden="true"></div>
+        <div style="margin-top:14px;">
           <h1>Talent & Competitor Insights</h1>
           <div class="subtitle">
             Insights into maritime talent hubs around the world, including competitor location and skills clusters.
           </div>
-          <div class="accent-line" aria-hidden="true"></div>
         </div>
-      </div>
 
-      <!-- Filters under title, left-to-right, updated bottom-right -->
-      <div class="headerFiltersRow">
-        <div class="filters" aria-label="Filters">
+        <div class="filtersRow" aria-label="Filters">
           <label class="filter">
             <span>Competitor</span>
             <select id="filterCompetitor">
@@ -615,14 +609,14 @@
           </label>
         </div>
 
-        <div class="stamp" id="lastUpdated">Updated: —</div>
+        <div class="stampRow">
+          <div class="stamp" id="lastUpdated">Updated: —</div>
+        </div>
       </div>
     </div>
 
-    <!-- 2) Map + Exec Snapshot -->
+    <!-- Map + Executive Snapshot -->
     <div class="grid2">
-
-      <!-- 3) Interactive map -->
       <div class="card">
         <div class="mapTop">
           <h2>Interactive map</h2>
@@ -653,7 +647,6 @@
         </div>
       </div>
 
-      <!-- 2) Exec snapshot -->
       <div class="card" aria-label="Executive snapshot">
         <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:8px;">Executive snapshot</h2>
 
@@ -686,7 +679,7 @@
       </div>
     </div>
 
-    <!-- 4) Where competitors are winning -->
+    <!-- Where competitors are winning -->
     <div class="card">
       <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Where competitors are winning</h2>
 
@@ -706,13 +699,13 @@
       </div>
     </div>
 
-    <!-- 5) Our Competitors -->
+    <!-- Our Competitors -->
     <div class="card">
       <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Our Competitors</h2>
       <div class="compGrid" id="competitorGrid"></div>
     </div>
 
-    <!-- 7) Competitor hiring -->
+    <!-- Competitor hiring -->
     <div class="card">
       <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Competitor hiring</h2>
       <div class="placeholder">
@@ -725,7 +718,7 @@
       </div>
     </div>
 
-    <!-- 8) Recent competitor hiring -->
+    <!-- Recent competitor hiring -->
     <div class="card">
       <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Recent Competitor hiring</h2>
       <div class="placeholder">
@@ -738,7 +731,7 @@
       </div>
     </div>
 
-    <!-- 9) Growth tracker -->
+    <!-- Growth tracker -->
     <div class="card">
       <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Growth tracker</h2>
       <div class="placeholder">
@@ -751,7 +744,7 @@
       </div>
     </div>
 
-    <!-- Powered by (replaces bottom info bar card) -->
+    <!-- Powered by -->
     <div class="powered-by">
       <span>Powered by</span>
       <img src="scaleio.svg" alt="ScaleIO">
@@ -763,7 +756,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 
   <script>
-    // ========= Data (edit/expand over time) =========
+    // ========= Data =========
     const INSIGHTS = {
       roleFamilies: [
         "Engineering",
@@ -1032,7 +1025,6 @@
         });
       }
 
-      // ===== REAL map (D3 + world-atlas topojson) =====
       async function renderWorldMap(){
         const svg = d3.select("#mapSvg");
         svg.selectAll("*").remove();
@@ -1115,7 +1107,6 @@
         snapLocations.textContent = String(filteredLocations.length);
         snapCompetitors.textContent = f.competitor ? "1" : String(INSIGHTS.competitors.length);
 
-        // Crowded region (pill)
         const regionScore = new Map();
         for (const loc of filteredLocations) {
           const score = (loc.competitors || []).length;
@@ -1127,7 +1118,6 @@
         }
         snapCrowdedRegion.innerHTML = bestRegion === "—" ? pill("—") : pill(bestRegion, true);
 
-        // Top 3 skills (pills)
         const roleCounts = new Map();
         for (const loc of filteredLocations) {
           for (const r of (loc.rolesTop || [])) {
@@ -1139,36 +1129,20 @@
           .slice(0,3)
           .map(([r]) => r);
 
-        snapTopSkills.innerHTML = top3.length
-          ? top3.map(r => pill(r)).join("")
-          : pill("—");
+        snapTopSkills.innerHTML = top3.length ? top3.map(r => pill(r)).join("") : pill("—");
 
-        // Whitespace (pills) - low competitor density + relevant skills
         const whitespace = INSIGHTS.locations
           .filter(l => l.competitors.length <= 1)
           .filter(l => l.rolesTop.includes("Engineering") || l.rolesTop.includes("Data & AI") || l.rolesTop.includes("Product"))
           .slice(0,3);
 
-        snapWhitespace.innerHTML = whitespace.length
-          ? whitespace.map(l => pill(l.label.split(",")[0])).join("")
-          : pill("—");
+        snapWhitespace.innerHTML = whitespace.length ? whitespace.map(l => pill(l.label.split(",")[0])).join("") : pill("—");
       }
 
       function renderInsightsStrip(filteredLocations){
-        const crowded = filteredLocations
-          .slice()
-          .sort((a,b) => (b.competitors.length - a.competitors.length))
-          .slice(0,3);
-
-        const specialist = filteredLocations
-          .slice()
-          .sort((a,b) => (b.rolesTop.length - a.rolesTop.length))
-          .slice(0,3);
-
-        const whitespace = INSIGHTS.locations
-          .slice()
-          .sort((a,b) => (a.competitors.length - b.competitors.length))
-          .slice(0,3);
+        const crowded = filteredLocations.slice().sort((a,b) => (b.competitors.length - a.competitors.length)).slice(0,3);
+        const specialist = filteredLocations.slice().sort((a,b) => (b.rolesTop.length - a.rolesTop.length)).slice(0,3);
+        const whitespace = INSIGHTS.locations.slice().sort((a,b) => (a.competitors.length - b.competitors.length)).slice(0,3);
 
         insCrowded.innerHTML = crowded.length
           ? crowded.map(l => `<div class="insItem"><b>${esc(l.label)}</b><br><span style="color:rgba(255,255,255,.65)">${l.competitors.length} competitors • ${esc(l.rolesTop.slice(0,2).join(", "))}</span></div>`).join("")
@@ -1188,10 +1162,7 @@
         const chosen = f.competitor;
         const roleFamily = f.roleFamily;
 
-        const comps = chosen
-          ? INSIGHTS.competitors.filter(c => c.name === chosen)
-          : INSIGHTS.competitors;
-
+        const comps = chosen ? INSIGHTS.competitors.filter(c => c.name === chosen) : INSIGHTS.competitors;
         competitorGrid.innerHTML = "";
 
         comps.forEach(c => {
@@ -1200,10 +1171,7 @@
           card.href = c.href || "#";
 
           const locRows = (c.locations || [])
-            .map(l => {
-              const roles = roleFamily ? l.roles.filter(r => r === roleFamily) : l.roles;
-              return { ...l, roles };
-            })
+            .map(l => ({ ...l, roles: roleFamily ? l.roles.filter(r => r === roleFamily) : l.roles }))
             .filter(l => (l.roles || []).length > 0);
 
           const locChips = uniq(locRows.map(l => l.loc.split(",").slice(-1)[0].trim()))
@@ -1226,14 +1194,8 @@
               <div class="compName">${esc(c.name)}</div>
               <div class="compTag">${esc(c.tag)}</div>
             </div>
-
-            <div class="compLocs">
-              ${locChips || `<span class="chip">No locations after filter</span>`}
-            </div>
-
-            <div class="locLine">
-              ${locLines || `<div style="color:rgba(255,255,255,.65); font-size:13px;">No matching roles for current filter.</div>`}
-            </div>
+            <div class="compLocs">${locChips || `<span class="chip">No locations after filter</span>`}</div>
+            <div class="locLine">${locLines || `<div style="color:rgba(255,255,255,.65); font-size:13px;">No matching roles for current filter.</div>`}</div>
           `;
 
           competitorGrid.appendChild(card);
@@ -1249,10 +1211,7 @@
       // Init
       buildSelectOptions();
       renderCompetitorCards();
-
-      renderWorldMap().catch(err => {
-        console.error(err);
-      });
+      renderWorldMap().catch(console.error);
 
       filterCompetitor.addEventListener("change", onFiltersChanged);
       filterRoleFamily.addEventListener("change", onFiltersChanged);
