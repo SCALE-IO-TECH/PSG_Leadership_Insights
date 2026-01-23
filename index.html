@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Talent & Competitor Insights</title>
 
-  <!-- Fonts (match your existing dashboard) -->
+  <!-- Fonts (match your existing dashboard look) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
@@ -343,6 +343,7 @@
       font-size:24px;
       font-weight:950;
       letter-spacing:.02em;
+      text-align:right;
     }
 
     /* ==== Competitor breakdown ==== */
@@ -442,6 +443,17 @@
       height: fit-content;
     }
 
+    .notice{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+      color: rgba(255,255,255,.78);
+      font-size:13px;
+      line-height:1.45;
+    }
+
     @media (max-width: 960px){
       .grid2{ grid-template-columns: 1fr; }
       .compGrid{ grid-template-columns: 1fr; }
@@ -499,7 +511,12 @@
 
       <div class="subhead">
         Hover a glowing dot to see <b>competitors present</b> and <b>most common role types</b>.
-        Use filters to make the view leadership-friendly (one competitor, one role family, or all).
+        Use filters to focus leadership discussion.
+      </div>
+
+      <div class="notice">
+        If you don’t see the logo, either add the PNG in the repo root or change the <code>src</code>.
+        Everything else renders without external assets.
       </div>
     </div>
 
@@ -512,7 +529,7 @@
         </div>
 
         <div class="mapShell" id="mapShell">
-          <!-- Inline SVG world (lightweight stylised outline). Replace later if you want a more detailed map. -->
+          <!-- Inline SVG world (stylised for design; swap later if needed) -->
           <svg class="svgMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="World map">
             <defs>
               <linearGradient id="landGrad" x1="0" x2="1">
@@ -523,7 +540,7 @@
 
             <rect x="0" y="0" width="1000" height="500" fill="transparent"></rect>
 
-            <!-- Very simplified land masses (stylised). Works as a “design map” rather than geographic accuracy. -->
+            <!-- Simplified land shapes -->
             <g fill="url(#landGrad)" stroke="rgba(255,255,255,.10)" stroke-width="1">
               <path d="M90,155 C125,120 200,115 250,135 C290,150 335,150 360,175 C390,215 365,260 320,275 C265,295 205,300 150,270 C105,245 75,195 90,155 Z" />
               <path d="M350,120 C380,95 440,90 480,110 C520,130 560,135 590,160 C625,190 620,230 585,250 C540,280 480,290 430,270 C390,255 355,210 345,175 C338,150 340,135 350,120 Z" />
@@ -543,7 +560,7 @@
 
           <div class="mapOverlay"></div>
 
-          <!-- Dots will be injected here -->
+          <!-- Dots injected here -->
           <div id="dotsLayer" style="position:absolute; inset:0;"></div>
 
           <!-- Tooltip -->
@@ -598,7 +615,7 @@
     <div class="card">
       <h2>Top competitors (digestible view)</h2>
       <div style="color:rgba(255,255,255,.70); font-size:13px; margin:10px 0 16px; line-height:1.4;">
-        Click/scan by company. Each card summarises likely talent placement by location (engineering, product, analytics, compliance, customer-facing).
+        Each card summarises likely talent placement by location. Use filters to focus on a competitor or a role family.
       </div>
 
       <div class="compGrid" id="competitorGrid"></div>
@@ -610,7 +627,436 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // ========= Data (edit this over time) =========
+    const INSIGHTS = {
+      roleFamilies: [
+        "Engineering",
+        "Data & AI",
+        "Product",
+        "Maritime Analysts",
+        "Compliance & Risk",
+        "Customer / Commercial",
+        "Operations / Support"
+      ],
+      competitors: [
+        {
+          id: "windward",
+          name: "Windward",
+          tag: "Maritime AI & Risk",
+          locations: [
+            { loc: "Tel Aviv, Israel", roles: ["Data & AI","Engineering","Product"] },
+            { loc: "London, UK", roles: ["Customer / Commercial","Product","Compliance & Risk"] },
+            { loc: "US (DC area)", roles: ["Customer / Commercial","Compliance & Risk"] }
+          ]
+        },
+        {
+          id: "kpler",
+          name: "Kpler",
+          tag: "Trade & Maritime Intelligence",
+          locations: [
+            { loc: "London, UK", roles: ["Product","Data & AI","Customer / Commercial"] },
+            { loc: "Paris, France", roles: ["Product","Data & AI","Customer / Commercial"] },
+            { loc: "Singapore", roles: ["Customer / Commercial","Maritime Analysts"] },
+            { loc: "US (Houston/NY)", roles: ["Customer / Commercial","Maritime Analysts"] }
+          ]
+        },
+        {
+          id: "marinetraffic",
+          name: "MarineTraffic (Kpler)",
+          tag: "AIS Platform & Analytics",
+          locations: [
+            { loc: "Athens, Greece", roles: ["Engineering","Data & AI","Product","Maritime Analysts"] }
+          ]
+        },
+        {
+          id: "fleetmon",
+          name: "FleetMon (Kpler)",
+          tag: "AIS Data Platform",
+          locations: [
+            { loc: "Rostock, Germany", roles: ["Engineering","Data & AI","Operations / Support"] }
+          ]
+        },
+        {
+          id: "oneocean",
+          name: "LR OneOcean",
+          tag: "Maritime Compliance Tech",
+          locations: [
+            { loc: "UK (London/Southampton)", roles: ["Product","Engineering","Compliance & Risk"] },
+            { loc: "Greece (Piraeus/Athens)", roles: ["Maritime Analysts","Customer / Commercial","Operations / Support"] },
+            { loc: "Norway", roles: ["Product","Engineering","Maritime Analysts"] },
+            { loc: "Singapore", roles: ["Customer / Commercial","Compliance & Risk","Product"] }
+          ]
+        },
+        {
+          id: "lli",
+          name: "Lloyd’s List Intelligence",
+          tag: "Maritime Risk & Intelligence",
+          locations: [
+            { loc: "London, UK", roles: ["Maritime Analysts","Compliance & Risk","Product"] },
+            { loc: "Singapore", roles: ["Maritime Analysts","Customer / Commercial"] },
+            { loc: "Shanghai, China", roles: ["Maritime Analysts","Operations / Support"] }
+          ]
+        },
+        {
+          id: "vesselsvalue",
+          name: "VesselsValue / Veson Nautical",
+          tag: "Valuation & Market Data",
+          locations: [
+            { loc: "London, UK", roles: ["Maritime Analysts","Product","Customer / Commercial"] },
+            { loc: "Singapore", roles: ["Customer / Commercial","Maritime Analysts"] },
+            { loc: "Seoul, South Korea", roles: ["Customer / Commercial","Maritime Analysts"] },
+            { loc: "Manila, Philippines", roles: ["Operations / Support"] }
+          ]
+        },
+        {
+          id: "spglobal",
+          name: "S&P Global Maritime (ex-IHS Markit)",
+          tag: "Maritime Data Products",
+          locations: [
+            { loc: "London, UK", roles: ["Maritime Analysts","Product","Data & AI"] },
+            { loc: "US (Houston/NY)", roles: ["Maritime Analysts","Customer / Commercial"] },
+            { loc: "Global / Multi-site", roles: ["Operations / Support","Data & AI"] }
+          ]
+        }
+      ],
+      locations: [
+        {
+          id: "london",
+          label: "London, UK",
+          lat: 51.5074,
+          lon: -0.1278,
+          competitors: ["Windward","Kpler","LR OneOcean","Lloyd’s List Intelligence","VesselsValue / Veson Nautical","S&P Global Maritime (ex-IHS Markit)"],
+          rolesTop: ["Customer / Commercial","Maritime Analysts","Product","Compliance & Risk"]
+        },
+        {
+          id: "athens",
+          label: "Athens / Piraeus, Greece",
+          lat: 37.9838,
+          lon: 23.7275,
+          competitors: ["MarineTraffic (Kpler)","LR OneOcean"],
+          rolesTop: ["Engineering","Data & AI","Maritime Analysts"]
+        },
+        {
+          id: "rostock",
+          label: "Rostock, Germany",
+          lat: 54.0924,
+          lon: 12.0991,
+          competitors: ["FleetMon (Kpler)"],
+          rolesTop: ["Engineering","Data & AI","Operations / Support"]
+        },
+        {
+          id: "paris",
+          label: "Paris, France",
+          lat: 48.8566,
+          lon: 2.3522,
+          competitors: ["Kpler"],
+          rolesTop: ["Product","Data & AI","Customer / Commercial"]
+        },
+        {
+          id: "oslo",
+          label: "Oslo, Norway",
+          lat: 59.9139,
+          lon: 10.7522,
+          competitors: ["LR OneOcean"],
+          rolesTop: ["Product","Engineering","Maritime Analysts"]
+        },
+        {
+          id: "telaviv",
+          label: "Tel Aviv, Israel",
+          lat: 32.0853,
+          lon: 34.7818,
+          competitors: ["Windward"],
+          rolesTop: ["Data & AI","Engineering","Product"]
+        },
+        {
+          id: "singapore",
+          label: "Singapore",
+          lat: 1.3521,
+          lon: 103.8198,
+          competitors: ["Kpler","LR OneOcean","Lloyd’s List Intelligence","VesselsValue / Veson Nautical"],
+          rolesTop: ["Customer / Commercial","Maritime Analysts","Compliance & Risk"]
+        },
+        {
+          id: "shanghai",
+          label: "Shanghai, China",
+          lat: 31.2304,
+          lon: 121.4737,
+          competitors: ["Lloyd’s List Intelligence"],
+          rolesTop: ["Maritime Analysts","Operations / Support"]
+        },
+        {
+          id: "seoul",
+          label: "Seoul, South Korea",
+          lat: 37.5665,
+          lon: 126.9780,
+          competitors: ["VesselsValue / Veson Nautical"],
+          rolesTop: ["Customer / Commercial","Maritime Analysts"]
+        },
+        {
+          id: "manila",
+          label: "Manila, Philippines",
+          lat: 14.5995,
+          lon: 120.9842,
+          competitors: ["VesselsValue / Veson Nautical"],
+          rolesTop: ["Operations / Support"]
+        },
+        {
+          id: "houston",
+          label: "Houston, US",
+          lat: 29.7604,
+          lon: -95.3698,
+          competitors: ["Kpler","S&P Global Maritime (ex-IHS Markit)"],
+          rolesTop: ["Customer / Commercial","Maritime Analysts"]
+        }
+      ]
+    };
+
+    // ========= App logic =========
+    (function(){
+      const $ = (id) => document.getElementById(id);
+
+      const filterCompetitor = $("filterCompetitor");
+      const filterRoleFamily = $("filterRoleFamily");
+      const dotsLayer = $("dotsLayer");
+      const tooltip = $("tooltip");
+
+      const ttLoc = $("ttLoc");
+      const ttCount = $("ttCount");
+      const ttSummary = $("ttSummary");
+      const ttCompetitors = $("ttCompetitors");
+      const ttRoles = $("ttRoles");
+
+      const competitorGrid = $("competitorGrid");
+
+      const statCompetitors = $("statCompetitors");
+      const statLocations = $("statLocations");
+      const statTopRole = $("statTopRole");
+
+      const lastUpdated = $("lastUpdated");
+
+      function esc(s){
+        return String(s ?? "").replace(/[&<>"']/g, m => ({
+          "&":"&amp;",
+          "<":"&lt;",
+          ">":"&gt;",
+          '"':"&quot;",
+          "'":"&#39;"
+        }[m]));
+      }
+
+      // Pragmatic "dashboard projection" onto a 1000x500 map space
+      function project(lat, lon){
+        const x = (lon + 180) * (1000/360);
+        const latRad = lat * Math.PI/180;
+        const mercN = Math.log(Math.tan((Math.PI/4) + (latRad/2)));
+        const y = (500/2) - (1000 * mercN / (2*Math.PI)) * 0.75; // compress for fit
+        return { x, y };
+      }
+
+      function uniq(arr){
+        return Array.from(new Set((arr || []).filter(Boolean)));
+      }
+
+      function buildSelectOptions(){
+        const compNames = INSIGHTS.competitors.map(c => c.name).sort((a,b) => a.localeCompare(b));
+        filterCompetitor.innerHTML =
+          `<option value="">All competitors</option>` +
+          compNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+
+        const roles = INSIGHTS.roleFamilies.slice().sort((a,b)=>a.localeCompare(b));
+        filterRoleFamily.innerHTML =
+          `<option value="">All role families</option>` +
+          roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+
+        const d = new Date();
+        lastUpdated.textContent =
+          `Updated: ${d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"2-digit" })}`;
+      }
+
+      function currentFilters(){
+        return {
+          competitor: (filterCompetitor.value || "").trim(),
+          roleFamily: (filterRoleFamily.value || "").trim()
+        };
+      }
+
+      function locationMatchesFilters(loc, filters){
+        if (filters.competitor) {
+          if (!loc.competitors.includes(filters.competitor)) return false;
+        }
+        if (filters.roleFamily) {
+          if (!loc.rolesTop.includes(filters.roleFamily)) return false;
+        }
+        return true;
+      }
+
+      function computeTopRoleFamily(filteredLocations){
+        const counts = new Map();
+        for (const loc of filteredLocations) {
+          for (const r of loc.rolesTop || []) {
+            counts.set(r, (counts.get(r) || 0) + 1);
+          }
+        }
+        let best = { role: "—", n: 0 };
+        for (const [role, n] of counts.entries()) {
+          if (n > best.n) best = { role, n };
+        }
+        return best.role;
+      }
+
+      function renderStats(filteredLocations){
+        statCompetitors.textContent = String(INSIGHTS.competitors.length);
+        statLocations.textContent = String(filteredLocations.length);
+        statTopRole.textContent = computeTopRoleFamily(filteredLocations);
+      }
+
+      function hideTooltip(){
+        tooltip.classList.remove("show");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      function showTooltipForDot(dotEl, loc){
+        const rect = dotEl.getBoundingClientRect();
+        const shell = $("mapShell").getBoundingClientRect();
+
+        ttLoc.textContent = loc.label;
+
+        const filters = currentFilters();
+        const comps = filters.competitor ? [filters.competitor] : loc.competitors;
+        const roles = filters.roleFamily ? [filters.roleFamily] : loc.rolesTop;
+
+        ttCount.textContent = `${comps.length} competitor${comps.length === 1 ? "" : "s"}`;
+        ttSummary.textContent = `Typical roles here: ${roles.join(", ")}.`;
+
+        ttCompetitors.innerHTML = comps.slice(0, 12).map(c => `<span class="chip">${esc(c)}</span>`).join("");
+        ttRoles.innerHTML = roles.slice(0, 12).map(r => `<span class="chip">${esc(r)}</span>`).join("");
+
+        const preferredLeft = rect.left - shell.left + 16;
+        const preferredTop  = rect.top - shell.top + 16;
+
+        tooltip.style.left = `${preferredLeft}px`;
+        tooltip.style.top  = `${preferredTop}px`;
+
+        requestAnimationFrame(() => {
+          const ttRect = tooltip.getBoundingClientRect();
+          const maxLeft = shell.width - ttRect.width - 12;
+          const maxTop  = shell.height - ttRect.height - 12;
+
+          const clampedLeft = Math.max(12, Math.min(preferredLeft, maxLeft));
+          const clampedTop  = Math.max(12, Math.min(preferredTop, maxTop));
+
+          tooltip.style.left = `${clampedLeft}px`;
+          tooltip.style.top  = `${clampedTop}px`;
+
+          tooltip.classList.add("show");
+          tooltip.setAttribute("aria-hidden", "false");
+        });
+      }
+
+      function renderDots(){
+        const filters = currentFilters();
+        const filteredLocations = INSIGHTS.locations.filter(l => locationMatchesFilters(l, filters));
+        dotsLayer.innerHTML = "";
+
+        for (const loc of filteredLocations) {
+          const p = project(loc.lat, loc.lon);
+          const leftPct = (p.x / 1000) * 100;
+          const topPct  = (p.y / 500) * 100;
+
+          const dot = document.createElement("div");
+          dot.className = "dot";
+          dot.style.left = `${leftPct}%`;
+          dot.style.top  = `${topPct}%`;
+          dot.setAttribute("role", "button");
+          dot.setAttribute("tabindex", "0");
+          dot.setAttribute("aria-label", `Location ${loc.label}`);
+
+          dot.addEventListener("mouseenter", () => showTooltipForDot(dot, loc));
+          dot.addEventListener("mouseleave", hideTooltip);
+          dot.addEventListener("focus", () => showTooltipForDot(dot, loc));
+          dot.addEventListener("blur", hideTooltip);
+
+          dotsLayer.appendChild(dot);
+        }
+
+        renderStats(filteredLocations);
+      }
+
+      function renderCompetitorCards(){
+        const filters = currentFilters();
+        const chosen = filters.competitor;
+        const roleFamily = filters.roleFamily;
+
+        const comps = chosen
+          ? INSIGHTS.competitors.filter(c => c.name === chosen)
+          : INSIGHTS.competitors;
+
+        competitorGrid.innerHTML = "";
+
+        comps.forEach(c => {
+          const card = document.createElement("div");
+          card.className = "compCard";
+
+          const locRows = (c.locations || [])
+            .map(l => {
+              const roles = roleFamily ? l.roles.filter(r => r === roleFamily) : l.roles;
+              return { ...l, roles };
+            })
+            .filter(l => (l.roles || []).length > 0);
+
+          const locChips = uniq(locRows.map(l => l.loc.split(",").slice(-1)[0].trim()))
+            .slice(0, 8)
+            .map(x => `<span class="chip">${esc(x)}</span>`)
+            .join("");
+
+          const locLines = locRows.slice(0, 8).map(l => `
+            <div class="locRow">
+              <div class="left">
+                <div class="loc">${esc(l.loc)}</div>
+                <div class="roles">${esc(l.roles.join(" • "))}</div>
+              </div>
+              <div class="count">${l.roles.length} role${l.roles.length === 1 ? "" : "s"}</div>
+            </div>
+          `).join("");
+
+          card.innerHTML = `
+            <div class="compTop">
+              <div class="compName">${esc(c.name)}</div>
+              <div class="compTag">${esc(c.tag)}</div>
+            </div>
+
+            <div class="compLocs">
+              ${locChips || `<span class="chip">No locations after filter</span>`}
+            </div>
+
+            <div class="locLine">
+              ${locLines || `<div style="color:rgba(255,255,255,.65); font-size:13px;">No matching roles for current filter.</div>`}
+            </div>
+          `;
+
+          competitorGrid.appendChild(card);
+        });
+      }
+
+      function onFiltersChanged(){
+        hideTooltip();
+        renderDots();
+        renderCompetitorCards();
+      }
+
+      // Init
+      buildSelectOptions();
+      renderDots();
+      renderCompetitorCards();
+
+      filterCompetitor.addEventListener("change", onFiltersChanged);
+      filterRoleFamily.addEventListener("change", onFiltersChanged);
+
+      window.addEventListener("scroll", hideTooltip, { passive: true });
+      window.addEventListener("resize", hideTooltip);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTooltip(); });
+    })();
+  </script>
 </body>
 </html>
