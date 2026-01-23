@@ -73,6 +73,11 @@
       text-align:center;
     }
 
+    /* ✅ FIX 1: Ensure hero header title always renders Unbounded (prevents overrides) */
+    .heroHeader h1{
+      font-family:"Unbounded", sans-serif !important;
+    }
+
     .subtitle{
       margin-top:10px;
       color:var(--muted);
@@ -436,10 +441,41 @@
       text-decoration:none;
       color:inherit;
       display:block;
+
+      /* ✅ FIX 2: Required for overlay */
+      position:relative;
+      overflow:hidden;
     }
     .compCard:hover{
       transform: translateY(-3px);
       border-color: rgba(247,142,98,.40);
+    }
+
+    /* ✅ FIX 2: "See more" overlay */
+    .compCard::after{
+      content:"See more";
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:"Unbounded", sans-serif;
+      font-weight:750;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-size:12px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      opacity:0;
+      transform: translateY(6px);
+      transition: opacity .16s ease, transform .16s ease;
+      pointer-events:none;
+      z-index:5;
+    }
+    .compCard:hover::after,
+    .compCard:focus-visible::after{
+      opacity:1;
+      transform: translateY(0);
     }
 
     .compTop{
@@ -754,7 +790,6 @@
   <!-- D3 + TopoJSON (REAL map) -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
-
   <script>
     // ========= Data =========
     const INSIGHTS = {
