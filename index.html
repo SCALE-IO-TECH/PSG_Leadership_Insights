@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900;1,200..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
 
   <style>
     :root{
@@ -604,14 +605,13 @@
       .compCard{ transition:none !important; }
       .compCard:hover{ transform:none !important; }
     }
-    /* FINAL OVERRIDE — put at very end of the CSS */
-.heroHeader h1{
+/* FINAL, HARD OVERRIDE — fixes Unbounded not rendering */
+.heroHeader,
+.heroHeader *{
   font-family: "Unbounded", sans-serif !important;
   font-weight: 650 !important;
 }
-    .heroHeader h1{
-  outline: 2px solid red; /* remove after test */
-}
+    
   </style>
 </head>
 
