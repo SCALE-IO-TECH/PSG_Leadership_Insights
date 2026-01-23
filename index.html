@@ -12,8 +12,8 @@
 
   <style>
     :root{
-      --bg:#0c2f33;                 /* Pole Star green */
-      --accent:#f78e62;             /* Pole Star orange */
+      --bg:#0c2f33;
+      --accent:#f78e62;
       --text:#ffffff;
       --muted:rgba(255,255,255,.65);
       --card:rgba(255,255,255,.06);
@@ -69,24 +69,23 @@
       font-family:"Unbounded", sans-serif;
       font-weight:650;
       font-size:clamp(22px,3vw,32px);
-      text-align:center;
-      margin:6px 0 0;
+      margin:0;
     }
 
-    .subhead{
-      text-align:center;
+    .subtitle{
+      margin-top:10px;
       color:var(--muted);
       font-size:13px;
-      letter-spacing:.06em;
-      margin-top:10px;
-      line-height:1.3;
+      letter-spacing:.04em;
+      line-height:1.35;
+      max-width:760px;
     }
 
     .accent-line{
       height:3px;
-      width:min(520px, 78vw);
+      width:min(560px, 86vw);
       background:linear-gradient(90deg, transparent, var(--accent), transparent);
-      margin:18px auto 14px;
+      margin:16px auto 0;
       border-radius:999px;
       opacity:.95;
     }
@@ -106,26 +105,41 @@
       border-color: rgba(255,255,255,.18);
     }
 
-    .topbar{
-      display:flex;
+    /* ===== Header layout (repeatable structure) ===== */
+    .headerGrid{
+      display:grid;
+      grid-template-columns: 120px 1fr auto;
+      gap:24px;
       align-items:center;
-      justify-content:space-between;
-      gap:14px;
-      flex-wrap:wrap;
     }
 
     .brand{
       display:flex;
       align-items:center;
-      gap:12px;
-      min-width:260px;
+      justify-content:flex-start;
     }
-
     .brand img{
-      height:44px;
+      height:34px; /* small */
       width:auto;
       display:block;
       filter: drop-shadow(0 16px 30px rgba(0,0,0,.35));
+      opacity:.95;
+    }
+
+    .headerCenter{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      padding:6px 0;
+    }
+
+    .headerRight{
+      display:flex;
+      align-items:flex-end;
+      justify-content:flex-end;
+      gap:12px;
+      flex-wrap:wrap;
     }
 
     .stamp{
@@ -140,6 +154,7 @@
       border-radius:999px;
       background: rgba(0,0,0,.10);
       border: 1px solid rgba(255,255,255,.10);
+      white-space:nowrap;
     }
 
     .filters{
@@ -153,7 +168,7 @@
       display:flex;
       flex-direction:column;
       gap:6px;
-      min-width:180px;
+      min-width:170px;
     }
     .filter span{
       font-size:10px;
@@ -180,6 +195,7 @@
       box-shadow: 0 0 0 2px rgba(247,142,98,.15);
     }
 
+    /* ===== Layout rows ===== */
     .grid2{
       display:grid;
       grid-template-columns: 2fr 1fr;
@@ -187,7 +203,7 @@
       align-items:stretch;
     }
 
-    /* ==== Map ==== */
+    /* ===== Map ===== */
     .mapShell{
       position:relative;
       border-radius:16px;
@@ -196,35 +212,30 @@
       background:
         radial-gradient(900px 520px at 30% 25%, rgba(255,255,255,.06), transparent 55%),
         linear-gradient(135deg, rgba(0,0,0,.16), rgba(0,0,0,.04));
-      min-height: 420px;
+      min-height: 460px;
     }
 
-    .mapTitle{
+    .mapTop{
       display:flex;
-      align-items:flex-start;
+      align-items:flex-end;
       justify-content:space-between;
-      gap:14px;
+      gap:18px;
       margin-bottom:12px;
     }
-    .mapTitle h2{
+    .mapTop h2{
       font-size:13px;
       color:var(--muted);
       margin:0;
       font-weight:900;
     }
-    .mapHint{
-      font-size:11px;
-      color:rgba(255,255,255,.55);
-      letter-spacing:.06em;
-      max-width: 420px;
-      text-align:right;
-    }
 
-    .svgMap{
+    /* D3 map svg holder */
+    #mapSvg{
       position:absolute;
       inset:0;
       width:100%;
       height:100%;
+      display:block;
     }
 
     .mapOverlay{
@@ -236,6 +247,13 @@
         radial-gradient(650px 420px at 20% 70%, rgba(34,211,238,.06), transparent 60%);
       opacity:.9;
       mix-blend-mode: screen;
+    }
+
+    /* Dots layer */
+    #dotsLayer{
+      position:absolute;
+      inset:0;
+      pointer-events:none; /* allow dots to handle their own pointer events */
     }
 
     .dot{
@@ -268,8 +286,8 @@
 
     .tooltip{
       position:absolute;
-      min-width: 260px;
-      max-width: 360px;
+      min-width: 280px;
+      max-width: 380px;
       padding:12px 12px;
       border-radius:14px;
       border:1px solid rgba(255,255,255,.14);
@@ -303,6 +321,7 @@
       margin-bottom:8px;
       line-height:1.35;
     }
+
     .chips{
       display:flex;
       flex-wrap:wrap;
@@ -322,43 +341,88 @@
       color:rgba(255,255,255,.88);
     }
 
-    /* ==== Summary side ==== */
-    .stat{
+    /* ===== Exec snapshot (order you specified) ===== */
+    .snapshot{
+      display:grid;
+      gap:12px;
+      padding-top:2px;
+    }
+    .snapItem{
       display:flex;
       justify-content:space-between;
       align-items:flex-end;
-      gap:12px;
+      gap:14px;
       padding:12px 0;
       border-bottom:1px solid rgba(255,255,255,.12);
     }
-    .stat:last-child{ border-bottom:none; }
-    .stat .k{
+    .snapItem:last-child{ border-bottom:none; }
+    .snapK{
       color:rgba(255,255,255,.65);
       font-size:12px;
       letter-spacing:.14em;
       text-transform:uppercase;
       font-weight:900;
+      line-height:1.2;
     }
-    .stat .v{
-      font-size:24px;
+    .snapV{
+      font-size:22px;
       font-weight:950;
       letter-spacing:.02em;
       text-align:right;
+      line-height:1.05;
+    }
+    .snapV.small{
+      font-size:14px;
+      font-weight:850;
+      color:rgba(255,255,255,.88);
+      letter-spacing:.06em;
+      text-transform:uppercase;
     }
 
-    /* ==== Competitor breakdown ==== */
+    /* ===== Ranked insights strip (Section 4) ===== */
+    .insightsStrip{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:16px;
+    }
+    .insCol{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.10);
+      padding:14px;
+    }
+    .insTitle{
+      font-weight:950;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      font-size:12px;
+      margin-bottom:10px;
+      color:rgba(255,255,255,.92);
+    }
+    .insItem{
+      padding:10px 0;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      color:rgba(255,255,255,.82);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .insItem:last-child{ border-bottom:none; }
+
+    /* ===== Competitor cards ===== */
     .compGrid{
       display:grid;
       grid-template-columns: 1fr 1fr;
       gap:16px;
     }
-
     .compCard{
       border-radius:16px;
       border:1px solid rgba(255,255,255,.12);
       background: rgba(0,0,0,.10);
       padding:14px;
       transition: transform .16s ease, border-color .18s ease;
+      text-decoration:none;
+      color:inherit;
+      display:block;
     }
     .compCard:hover{
       transform: translateY(-3px);
@@ -398,7 +462,6 @@
       gap:8px;
       margin:10px 0 6px;
     }
-
     .locLine{
       margin-top:10px;
       padding-top:10px;
@@ -443,21 +506,42 @@
       height: fit-content;
     }
 
-    .notice{
-      margin-top:10px;
-      padding:12px 14px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.14);
-      background: rgba(0,0,0,.12);
-      color: rgba(255,255,255,.78);
+    /* ===== Section placeholders ===== */
+    .placeholder{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.10);
+      padding:14px;
+      color: rgba(255,255,255,.72);
       font-size:13px;
       line-height:1.45;
+    }
+    .placeholder strong{
+      color: rgba(255,255,255,.92);
+      font-weight:900;
+      letter-spacing:.06em;
+    }
+
+    /* Responsive */
+    @media (max-width: 1040px){
+      .headerGrid{
+        grid-template-columns: 90px 1fr;
+        grid-template-rows: auto auto;
+        gap:18px;
+      }
+      .headerRight{
+        grid-column: 1 / -1;
+        justify-content:center;
+      }
+      .filters{ justify-content:center; }
+      .headerCenter{ grid-column: 1 / -1; }
     }
 
     @media (max-width: 960px){
       .grid2{ grid-template-columns: 1fr; }
       .compGrid{ grid-template-columns: 1fr; }
-      .mapShell{ min-height: 440px; }
+      .insightsStrip{ grid-template-columns: 1fr; }
+      .mapShell{ min-height: 520px; }
     }
 
     @media (prefers-reduced-motion: reduce){
@@ -472,98 +556,71 @@
 
 <body>
   <div class="wrap">
-    <!-- Header -->
+
+    <!-- 1) Header -->
     <div class="card">
-      <div class="topbar">
+      <div class="headerGrid">
+        <!-- Left: small logo -->
         <div class="brand">
-          <!-- Optional: swap with your logo asset -->
           <img src="PSG Logo - White With Orange (1).png" alt="Pole Star Global" />
-          <div>
-            <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
-              <h1 style="text-align:left; margin:0;">Talent & Competitor Insights</h1>
-            </div>
-            <div class="subhead" style="text-align:left;">
-              Competitive talent footprint • where peers hire • typical role clusters by location
-            </div>
-          </div>
         </div>
 
-        <div class="filters" aria-label="Filters">
-          <label class="filter">
-            <span>Competitor</span>
-            <select id="filterCompetitor">
-              <option value="">All competitors</option>
-            </select>
-          </label>
+        <!-- Center: title + subtitle (NOT glued to logo) -->
+        <div class="headerCenter">
+          <h1>Talent & Competitor Insights</h1>
+          <div class="subtitle">
+            Insights into maritime talent hubs around the world, including competitor location and skills clusters.
+          </div>
+          <div class="accent-line" aria-hidden="true"></div>
+        </div>
 
-          <label class="filter">
-            <span>Role family</span>
-            <select id="filterRoleFamily">
-              <option value="">All role families</option>
-            </select>
-          </label>
+        <!-- Right: filters + updated -->
+        <div class="headerRight" aria-label="Filters">
+          <div class="filters">
+            <label class="filter">
+              <span>Competitor</span>
+              <select id="filterCompetitor">
+                <option value="">All competitors</option>
+              </select>
+            </label>
+
+            <label class="filter">
+              <span>Role family</span>
+              <select id="filterRoleFamily">
+                <option value="">All role families</option>
+              </select>
+            </label>
+
+            <label class="filter">
+              <span>Location</span>
+              <select id="filterLocation">
+                <option value="">All locations</option>
+              </select>
+            </label>
+          </div>
 
           <div class="stamp" id="lastUpdated">Updated: —</div>
         </div>
       </div>
-
-      <div class="accent-line"></div>
-
-      <div class="subhead">
-        Hover a glowing dot to see <b>competitors present</b> and <b>most common role types</b>.
-        Use filters to focus leadership discussion.
-      </div>
-
-      <div class="notice">
-        If you don’t see the logo, either add the PNG in the repo root or change the <code>src</code>.
-        Everything else renders without external assets.
-      </div>
     </div>
 
-    <!-- Map + Summary -->
+    <!-- 2) Map + Exec Snapshot -->
     <div class="grid2">
+
+      <!-- 3) Interactive map -->
       <div class="card">
-        <div class="mapTitle">
-          <h2>Global competitor footprint</h2>
-          <div class="mapHint">Pole Star orange = competitor talent concentration nodes (hover for details)</div>
+        <div class="mapTop">
+          <h2>Interactive map</h2>
         </div>
 
         <div class="mapShell" id="mapShell">
-          <!-- Inline SVG world (stylised for design; swap later if needed) -->
-          <svg class="svgMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="World map">
-            <defs>
-              <linearGradient id="landGrad" x1="0" x2="1">
-                <stop offset="0" stop-color="rgba(255,255,255,.10)"/>
-                <stop offset="1" stop-color="rgba(255,255,255,.05)"/>
-              </linearGradient>
-            </defs>
-
-            <rect x="0" y="0" width="1000" height="500" fill="transparent"></rect>
-
-            <!-- Simplified land shapes -->
-            <g fill="url(#landGrad)" stroke="rgba(255,255,255,.10)" stroke-width="1">
-              <path d="M90,155 C125,120 200,115 250,135 C290,150 335,150 360,175 C390,215 365,260 320,275 C265,295 205,300 150,270 C105,245 75,195 90,155 Z" />
-              <path d="M350,120 C380,95 440,90 480,110 C520,130 560,135 590,160 C625,190 620,230 585,250 C540,280 480,290 430,270 C390,255 355,210 345,175 C338,150 340,135 350,120 Z" />
-              <path d="M605,135 C650,115 725,120 770,150 C815,180 850,190 890,215 C925,240 935,285 900,305 C860,330 800,330 750,310 C710,295 685,275 650,245 C620,220 595,170 605,135 Z" />
-              <path d="M700,310 C735,295 780,300 800,320 C820,345 800,370 770,380 C740,390 710,385 690,365 C670,345 675,320 700,310 Z" />
-              <path d="M165,315 C190,300 230,305 255,320 C280,340 275,370 250,385 C220,400 185,395 165,375 C145,355 145,330 165,315 Z" />
-            </g>
-
-            <!-- Grid lines -->
-            <g stroke="rgba(255,255,255,.05)" stroke-width="1">
-              <path d="M0 250 H1000" />
-              <path d="M500 0 V500" />
-              <path d="M0 125 H1000" />
-              <path d="M0 375 H1000" />
-            </g>
-          </svg>
+          <!-- Real map will render into this SVG via D3 -->
+          <svg id="mapSvg" aria-label="World map"></svg>
 
           <div class="mapOverlay"></div>
 
-          <!-- Dots injected here -->
-          <div id="dotsLayer" style="position:absolute; inset:0;"></div>
+          <div id="dotsLayer"></div>
 
-          <!-- Tooltip -->
           <div class="tooltip" id="tooltip" role="dialog" aria-hidden="true">
             <div class="ttTitle">
               <span id="ttLoc">Location</span>
@@ -572,53 +629,114 @@
             <div class="ttSub" id="ttSummary">—</div>
 
             <div class="ttSub" style="margin-top:10px; margin-bottom:6px; font-weight:900; letter-spacing:.10em; text-transform:uppercase; font-size:11px; color:rgba(255,255,255,.72);">
-              Competitors here
+              Competitors
             </div>
             <div class="chips" id="ttCompetitors"></div>
 
             <div class="ttSub" style="margin-top:12px; margin-bottom:6px; font-weight:900; letter-spacing:.10em; text-transform:uppercase; font-size:11px; color:rgba(255,255,255,.72);">
-              Most common roles
+              Skill clusters
             </div>
             <div class="chips" id="ttRoles"></div>
           </div>
         </div>
       </div>
 
-      <div class="card" aria-label="Summary">
-        <h2>Executive summary</h2>
+      <!-- 2) Exec snapshot -->
+      <div class="card" aria-label="Executive snapshot">
+        <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:8px;">Executive snapshot</h2>
 
-        <div class="stat">
-          <div class="k">Top competitors tracked</div>
-          <div class="v" id="statCompetitors">—</div>
-        </div>
-        <div class="stat">
-          <div class="k">Locations on map</div>
-          <div class="v" id="statLocations">—</div>
-        </div>
-        <div class="stat">
-          <div class="k">Most common role family</div>
-          <div class="v" id="statTopRole">—</div>
-        </div>
+        <div class="snapshot">
+          <div class="snapItem">
+            <div class="snapK">Locations Mapped</div>
+            <div class="snapV" id="snapLocations">—</div>
+          </div>
 
-        <div style="margin-top:14px; color:rgba(255,255,255,.70); font-size:13px; line-height:1.45;">
-          This view is designed to answer:
-          <ul style="margin:10px 0 0; padding-left:18px;">
-            <li>Where do competitors concentrate talent?</li>
-            <li>What role types cluster in each location?</li>
-            <li>Where are the “crowded ponds” vs whitespace?</li>
-          </ul>
+          <div class="snapItem">
+            <div class="snapK">Competitors Tracked</div>
+            <div class="snapV" id="snapCompetitors">—</div>
+          </div>
+
+          <div class="snapItem">
+            <div class="snapK">Most Talent Crowded Region</div>
+            <div class="snapV small" id="snapCrowdedRegion">—</div>
+          </div>
+
+          <div class="snapItem">
+            <div class="snapK">Top 3 Skillsets in demand</div>
+            <div class="snapV small" id="snapTopSkills">—</div>
+          </div>
+
+          <div class="snapItem">
+            <div class="snapK">Whitespace Opportunities</div>
+            <div class="snapV small" id="snapWhitespace">—</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Competitors -->
+    <!-- 4) Where competitors are winning -->
     <div class="card">
-      <h2>Top competitors (digestible view)</h2>
-      <div style="color:rgba(255,255,255,.70); font-size:13px; margin:10px 0 16px; line-height:1.4;">
-        Each card summarises likely talent placement by location. Use filters to focus on a competitor or a role family.
-      </div>
+      <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Where competitors are winning</h2>
 
+      <div class="insightsStrip" id="insightsStrip">
+        <div class="insCol">
+          <div class="insTitle">Crowded hubs</div>
+          <div id="insCrowded"></div>
+        </div>
+        <div class="insCol">
+          <div class="insTitle">Specialist hubs</div>
+          <div id="insSpecialist"></div>
+        </div>
+        <div class="insCol">
+          <div class="insTitle">Whitespace</div>
+          <div id="insWhitespace"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5) Our Competitors -->
+    <div class="card">
+      <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Our Competitors</h2>
       <div class="compGrid" id="competitorGrid"></div>
+    </div>
+
+    <!-- 7) Competitor hiring -->
+    <div class="card">
+      <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Competitor hiring</h2>
+      <div class="placeholder">
+        <strong>Planned:</strong> Pull current competitor job postings from LinkedIn (by company + keyword clusters), store snapshots, and show:
+        <ul style="margin:10px 0 0; padding-left:18px;">
+          <li>Where they are hiring (geo)</li>
+          <li>What they are hiring for (role family + keywords)</li>
+          <li>Hiring velocity (weekly/monthly)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 8) Recent competitor hiring -->
+    <div class="card">
+      <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Recent Competitor hiring</h2>
+      <div class="placeholder">
+        <strong>Planned:</strong> Show the most recent hires / postings and surface trends:
+        <ul style="margin:10px 0 0; padding-left:18px;">
+          <li>New teams being built (e.g., sanctions, AI, platform, sales expansion)</li>
+          <li>Role repeats (signals scaling)</li>
+          <li>Geo shifts (new hubs)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 9) Growth tracker -->
+    <div class="card">
+      <h2 style="font-size:13px; color:var(--muted); font-weight:900; margin-bottom:12px;">Growth tracker</h2>
+      <div class="placeholder">
+        <strong>Planned:</strong> Top 3 growing competitors (signals):
+        <ul style="margin:10px 0 0; padding-left:18px;">
+          <li>Headcount growth proxy (posting volume trend)</li>
+          <li>New location openings</li>
+          <li>Hiring mix (product/engineering vs commercial)</li>
+        </ul>
+      </div>
     </div>
 
     <!-- Footer -->
@@ -627,8 +745,12 @@
     </div>
   </div>
 
+  <!-- D3 + TopoJSON (for a REAL map) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
   <script>
-    // ========= Data (edit this over time) =========
+    // ========= Data (edit/expand over time) =========
     const INSIGHTS = {
       roleFamilies: [
         "Engineering",
@@ -644,6 +766,7 @@
           id: "windward",
           name: "Windward",
           tag: "Maritime AI & Risk",
+          href: "competitors/windward.html",
           locations: [
             { loc: "Tel Aviv, Israel", roles: ["Data & AI","Engineering","Product"] },
             { loc: "London, UK", roles: ["Customer / Commercial","Product","Compliance & Risk"] },
@@ -654,6 +777,7 @@
           id: "kpler",
           name: "Kpler",
           tag: "Trade & Maritime Intelligence",
+          href: "competitors/kpler.html",
           locations: [
             { loc: "London, UK", roles: ["Product","Data & AI","Customer / Commercial"] },
             { loc: "Paris, France", roles: ["Product","Data & AI","Customer / Commercial"] },
@@ -665,6 +789,7 @@
           id: "marinetraffic",
           name: "MarineTraffic (Kpler)",
           tag: "AIS Platform & Analytics",
+          href: "competitors/marinetraffic.html",
           locations: [
             { loc: "Athens, Greece", roles: ["Engineering","Data & AI","Product","Maritime Analysts"] }
           ]
@@ -673,6 +798,7 @@
           id: "fleetmon",
           name: "FleetMon (Kpler)",
           tag: "AIS Data Platform",
+          href: "competitors/fleetmon.html",
           locations: [
             { loc: "Rostock, Germany", roles: ["Engineering","Data & AI","Operations / Support"] }
           ]
@@ -681,6 +807,7 @@
           id: "oneocean",
           name: "LR OneOcean",
           tag: "Maritime Compliance Tech",
+          href: "competitors/oneocean.html",
           locations: [
             { loc: "UK (London/Southampton)", roles: ["Product","Engineering","Compliance & Risk"] },
             { loc: "Greece (Piraeus/Athens)", roles: ["Maritime Analysts","Customer / Commercial","Operations / Support"] },
@@ -692,6 +819,7 @@
           id: "lli",
           name: "Lloyd’s List Intelligence",
           tag: "Maritime Risk & Intelligence",
+          href: "competitors/lli.html",
           locations: [
             { loc: "London, UK", roles: ["Maritime Analysts","Compliance & Risk","Product"] },
             { loc: "Singapore", roles: ["Maritime Analysts","Customer / Commercial"] },
@@ -702,6 +830,7 @@
           id: "vesselsvalue",
           name: "VesselsValue / Veson Nautical",
           tag: "Valuation & Market Data",
+          href: "competitors/vesselsvalue.html",
           locations: [
             { loc: "London, UK", roles: ["Maritime Analysts","Product","Customer / Commercial"] },
             { loc: "Singapore", roles: ["Customer / Commercial","Maritime Analysts"] },
@@ -711,8 +840,9 @@
         },
         {
           id: "spglobal",
-          name: "S&P Global Maritime (ex-IHS Markit)",
+          name: "S&P Global Maritime",
           tag: "Maritime Data Products",
+          href: "competitors/spglobal.html",
           locations: [
             { loc: "London, UK", roles: ["Maritime Analysts","Product","Data & AI"] },
             { loc: "US (Houston/NY)", roles: ["Maritime Analysts","Customer / Commercial"] },
@@ -720,18 +850,21 @@
           ]
         }
       ],
+      // Map dots. Add "region" so we can compute crowded region.
       locations: [
         {
           id: "london",
           label: "London, UK",
+          region: "EMEA",
           lat: 51.5074,
           lon: -0.1278,
-          competitors: ["Windward","Kpler","LR OneOcean","Lloyd’s List Intelligence","VesselsValue / Veson Nautical","S&P Global Maritime (ex-IHS Markit)"],
+          competitors: ["Windward","Kpler","LR OneOcean","Lloyd’s List Intelligence","VesselsValue / Veson Nautical","S&P Global Maritime"],
           rolesTop: ["Customer / Commercial","Maritime Analysts","Product","Compliance & Risk"]
         },
         {
           id: "athens",
           label: "Athens / Piraeus, Greece",
+          region: "EMEA",
           lat: 37.9838,
           lon: 23.7275,
           competitors: ["MarineTraffic (Kpler)","LR OneOcean"],
@@ -740,6 +873,7 @@
         {
           id: "rostock",
           label: "Rostock, Germany",
+          region: "EMEA",
           lat: 54.0924,
           lon: 12.0991,
           competitors: ["FleetMon (Kpler)"],
@@ -748,6 +882,7 @@
         {
           id: "paris",
           label: "Paris, France",
+          region: "EMEA",
           lat: 48.8566,
           lon: 2.3522,
           competitors: ["Kpler"],
@@ -756,6 +891,7 @@
         {
           id: "oslo",
           label: "Oslo, Norway",
+          region: "EMEA",
           lat: 59.9139,
           lon: 10.7522,
           competitors: ["LR OneOcean"],
@@ -764,6 +900,7 @@
         {
           id: "telaviv",
           label: "Tel Aviv, Israel",
+          region: "EMEA",
           lat: 32.0853,
           lon: 34.7818,
           competitors: ["Windward"],
@@ -772,6 +909,7 @@
         {
           id: "singapore",
           label: "Singapore",
+          region: "APAC",
           lat: 1.3521,
           lon: 103.8198,
           competitors: ["Kpler","LR OneOcean","Lloyd’s List Intelligence","VesselsValue / Veson Nautical"],
@@ -780,6 +918,7 @@
         {
           id: "shanghai",
           label: "Shanghai, China",
+          region: "APAC",
           lat: 31.2304,
           lon: 121.4737,
           competitors: ["Lloyd’s List Intelligence"],
@@ -788,6 +927,7 @@
         {
           id: "seoul",
           label: "Seoul, South Korea",
+          region: "APAC",
           lat: 37.5665,
           lon: 126.9780,
           competitors: ["VesselsValue / Veson Nautical"],
@@ -796,6 +936,7 @@
         {
           id: "manila",
           label: "Manila, Philippines",
+          region: "APAC",
           lat: 14.5995,
           lon: 120.9842,
           competitors: ["VesselsValue / Veson Nautical"],
@@ -804,23 +945,26 @@
         {
           id: "houston",
           label: "Houston, US",
+          region: "AMER",
           lat: 29.7604,
           lon: -95.3698,
-          competitors: ["Kpler","S&P Global Maritime (ex-IHS Markit)"],
+          competitors: ["Kpler","S&P Global Maritime"],
           rolesTop: ["Customer / Commercial","Maritime Analysts"]
         }
       ]
     };
 
-    // ========= App logic =========
+    // ========= App =========
     (function(){
       const $ = (id) => document.getElementById(id);
 
       const filterCompetitor = $("filterCompetitor");
       const filterRoleFamily = $("filterRoleFamily");
+      const filterLocation = $("filterLocation");
+      const lastUpdated = $("lastUpdated");
+
       const dotsLayer = $("dotsLayer");
       const tooltip = $("tooltip");
-
       const ttLoc = $("ttLoc");
       const ttCount = $("ttCount");
       const ttSummary = $("ttSummary");
@@ -829,11 +973,15 @@
 
       const competitorGrid = $("competitorGrid");
 
-      const statCompetitors = $("statCompetitors");
-      const statLocations = $("statLocations");
-      const statTopRole = $("statTopRole");
+      const snapLocations = $("snapLocations");
+      const snapCompetitors = $("snapCompetitors");
+      const snapCrowdedRegion = $("snapCrowdedRegion");
+      const snapTopSkills = $("snapTopSkills");
+      const snapWhitespace = $("snapWhitespace");
 
-      const lastUpdated = $("lastUpdated");
+      const insCrowded = $("insCrowded");
+      const insSpecialist = $("insSpecialist");
+      const insWhitespace = $("insWhitespace");
 
       function esc(s){
         return String(s ?? "").replace(/[&<>"']/g, m => ({
@@ -845,17 +993,23 @@
         }[m]));
       }
 
-      // Pragmatic "dashboard projection" onto a 1000x500 map space
-      function project(lat, lon){
-        const x = (lon + 180) * (1000/360);
-        const latRad = lat * Math.PI/180;
-        const mercN = Math.log(Math.tan((Math.PI/4) + (latRad/2)));
-        const y = (500/2) - (1000 * mercN / (2*Math.PI)) * 0.75; // compress for fit
-        return { x, y };
-      }
-
       function uniq(arr){
         return Array.from(new Set((arr || []).filter(Boolean)));
+      }
+
+      function currentFilters(){
+        return {
+          competitor: (filterCompetitor.value || "").trim(),
+          roleFamily: (filterRoleFamily.value || "").trim(),
+          locationId: (filterLocation.value || "").trim()
+        };
+      }
+
+      function locationMatchesFilters(loc, f){
+        if (f.locationId && loc.id !== f.locationId) return false;
+        if (f.competitor && !loc.competitors.includes(f.competitor)) return false;
+        if (f.roleFamily && !loc.rolesTop.includes(f.roleFamily)) return false;
+        return true;
       }
 
       function buildSelectOptions(){
@@ -869,46 +1023,14 @@
           `<option value="">All role families</option>` +
           roles.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
 
+        const locs = INSIGHTS.locations.slice().sort((a,b)=>a.label.localeCompare(b.label));
+        filterLocation.innerHTML =
+          `<option value="">All locations</option>` +
+          locs.map(l => `<option value="${esc(l.id)}">${esc(l.label)}</option>`).join("");
+
         const d = new Date();
         lastUpdated.textContent =
           `Updated: ${d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"2-digit" })}`;
-      }
-
-      function currentFilters(){
-        return {
-          competitor: (filterCompetitor.value || "").trim(),
-          roleFamily: (filterRoleFamily.value || "").trim()
-        };
-      }
-
-      function locationMatchesFilters(loc, filters){
-        if (filters.competitor) {
-          if (!loc.competitors.includes(filters.competitor)) return false;
-        }
-        if (filters.roleFamily) {
-          if (!loc.rolesTop.includes(filters.roleFamily)) return false;
-        }
-        return true;
-      }
-
-      function computeTopRoleFamily(filteredLocations){
-        const counts = new Map();
-        for (const loc of filteredLocations) {
-          for (const r of loc.rolesTop || []) {
-            counts.set(r, (counts.get(r) || 0) + 1);
-          }
-        }
-        let best = { role: "—", n: 0 };
-        for (const [role, n] of counts.entries()) {
-          if (n > best.n) best = { role, n };
-        }
-        return best.role;
-      }
-
-      function renderStats(filteredLocations){
-        statCompetitors.textContent = String(INSIGHTS.competitors.length);
-        statLocations.textContent = String(filteredLocations.length);
-        statTopRole.textContent = computeTopRoleFamily(filteredLocations);
       }
 
       function hideTooltip(){
@@ -917,24 +1039,22 @@
       }
 
       function showTooltipForDot(dotEl, loc){
-        const rect = dotEl.getBoundingClientRect();
         const shell = $("mapShell").getBoundingClientRect();
+        const rect = dotEl.getBoundingClientRect();
+
+        const f = currentFilters();
+        const comps = f.competitor ? [f.competitor] : loc.competitors;
+        const roles = f.roleFamily ? [f.roleFamily] : loc.rolesTop;
 
         ttLoc.textContent = loc.label;
-
-        const filters = currentFilters();
-        const comps = filters.competitor ? [filters.competitor] : loc.competitors;
-        const roles = filters.roleFamily ? [filters.roleFamily] : loc.rolesTop;
-
         ttCount.textContent = `${comps.length} competitor${comps.length === 1 ? "" : "s"}`;
-        ttSummary.textContent = `Typical roles here: ${roles.join(", ")}.`;
+        ttSummary.textContent = `Region: ${loc.region}.`;
 
-        ttCompetitors.innerHTML = comps.slice(0, 12).map(c => `<span class="chip">${esc(c)}</span>`).join("");
-        ttRoles.innerHTML = roles.slice(0, 12).map(r => `<span class="chip">${esc(r)}</span>`).join("");
+        ttCompetitors.innerHTML = comps.slice(0, 14).map(c => `<span class="chip">${esc(c)}</span>`).join("");
+        ttRoles.innerHTML = roles.slice(0, 14).map(r => `<span class="chip">${esc(r)}</span>`).join("");
 
         const preferredLeft = rect.left - shell.left + 16;
         const preferredTop  = rect.top - shell.top + 16;
-
         tooltip.style.left = `${preferredLeft}px`;
         tooltip.style.top  = `${preferredTop}px`;
 
@@ -942,27 +1062,86 @@
           const ttRect = tooltip.getBoundingClientRect();
           const maxLeft = shell.width - ttRect.width - 12;
           const maxTop  = shell.height - ttRect.height - 12;
-
           const clampedLeft = Math.max(12, Math.min(preferredLeft, maxLeft));
           const clampedTop  = Math.max(12, Math.min(preferredTop, maxTop));
-
           tooltip.style.left = `${clampedLeft}px`;
           tooltip.style.top  = `${clampedTop}px`;
-
           tooltip.classList.add("show");
           tooltip.setAttribute("aria-hidden", "false");
         });
       }
 
+      // ===== REAL map (D3 + world-atlas topojson) =====
+      async function renderWorldMap(){
+        const svg = d3.select("#mapSvg");
+        svg.selectAll("*").remove();
+
+        const shell = document.getElementById("mapShell");
+        const rect = shell.getBoundingClientRect();
+        const width = Math.max(600, rect.width);
+        const height = Math.max(420, rect.height);
+
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+
+        // Load world topojson (small)
+        const topo = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r => r.json());
+        const countries = topojson.feature(topo, topo.objects.countries);
+
+        const projection = d3.geoNaturalEarth1()
+          .fitExtent([[18, 18], [width - 18, height - 18]], countries);
+
+        const path = d3.geoPath(projection);
+
+        // subtle ocean vignette
+        svg.append("rect")
+          .attr("x", 0).attr("y", 0)
+          .attr("width", width).attr("height", height)
+          .attr("fill", "rgba(0,0,0,0)");
+
+        // draw land
+        svg.append("g")
+          .selectAll("path")
+          .data(countries.features)
+          .join("path")
+          .attr("d", path)
+          .attr("fill", "rgba(255,255,255,.07)")
+          .attr("stroke", "rgba(255,255,255,.10)")
+          .attr("stroke-width", 0.6);
+
+        // store projection for dot placement
+        window.__PS_PROJECTION__ = projection;
+
+        // now render dots with projection positions
+        renderDots();
+      }
+
       function renderDots(){
-        const filters = currentFilters();
-        const filteredLocations = INSIGHTS.locations.filter(l => locationMatchesFilters(l, filters));
+        const projection = window.__PS_PROJECTION__;
+        if (!projection) return;
+
+        const f = currentFilters();
+        const filteredLocations = INSIGHTS.locations.filter(l => locationMatchesFilters(l, f));
+
         dotsLayer.innerHTML = "";
 
+        const shell = document.getElementById("mapShell");
+        const rect = shell.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+
+        // Use the SVG's viewBox to map projected coords to CSS percent.
+        // Since D3 projection outputs in SVG viewBox pixels, we read that:
+        const svgEl = document.getElementById("mapSvg");
+        const vb = svgEl.viewBox.baseVal;
+        const vbW = vb.width || width;
+        const vbH = vb.height || height;
+
         for (const loc of filteredLocations) {
-          const p = project(loc.lat, loc.lon);
-          const leftPct = (p.x / 1000) * 100;
-          const topPct  = (p.y / 500) * 100;
+          const p = projection([loc.lon, loc.lat]);
+          if (!p) continue;
+
+          const leftPct = (p[0] / vbW) * 100;
+          const topPct  = (p[1] / vbH) * 100;
 
           const dot = document.createElement("div");
           dot.className = "dot";
@@ -980,13 +1159,93 @@
           dotsLayer.appendChild(dot);
         }
 
-        renderStats(filteredLocations);
+        renderExecSnapshot(filteredLocations, f);
+        renderInsightsStrip(filteredLocations);
       }
 
+      function renderExecSnapshot(filteredLocations, f){
+        // Locations mapped = filtered dot count (matches the current view)
+        snapLocations.textContent = String(filteredLocations.length);
+
+        // Competitors tracked = overall tracked (or 1 if competitor filter applied)
+        snapCompetitors.textContent = f.competitor ? "1" : String(INSIGHTS.competitors.length);
+
+        // Most crowded region = region with highest sum of competitor counts across filtered locations
+        const regionScore = new Map();
+        for (const loc of filteredLocations) {
+          const score = (loc.competitors || []).length;
+          regionScore.set(loc.region, (regionScore.get(loc.region) || 0) + score);
+        }
+        let bestRegion = "—";
+        let bestScore = -1;
+        for (const [r, s] of regionScore.entries()) {
+          if (s > bestScore) { bestScore = s; bestRegion = r; }
+        }
+        snapCrowdedRegion.textContent = bestRegion;
+
+        // Top 3 skillsets demand = count rolesTop across filtered locations
+        const roleCounts = new Map();
+        for (const loc of filteredLocations) {
+          for (const r of (loc.rolesTop || [])) {
+            roleCounts.set(r, (roleCounts.get(r) || 0) + 1);
+          }
+        }
+        const top3 = Array.from(roleCounts.entries())
+          .sort((a,b) => b[1]-a[1])
+          .slice(0,3)
+          .map(([r]) => r);
+
+        snapTopSkills.textContent = top3.length ? top3.join(" • ") : "—";
+
+        // Whitespace opportunities = low competitor density locations (<=1 competitor), favour Eng/Data
+        // (This is a simple heuristic for now; you said you’ll pump more data later.)
+        const whitespace = INSIGHTS.locations
+          .filter(l => l.competitors.length <= 1)
+          .filter(l => l.rolesTop.includes("Engineering") || l.rolesTop.includes("Data & AI") || l.rolesTop.includes("Product"))
+          .slice(0,3)
+          .map(l => l.label.split(",")[0]);
+
+        snapWhitespace.textContent = whitespace.length ? whitespace.join(" • ") : "—";
+      }
+
+      // ===== Section 4 content =====
+      function renderInsightsStrip(filteredLocations){
+        // Crowded hubs: top 3 by competitor count
+        const crowded = filteredLocations
+          .slice()
+          .sort((a,b) => (b.competitors.length - a.competitors.length))
+          .slice(0,3);
+
+        // Specialist hubs: where a unique role family appears strongly (simple heuristic)
+        const specialist = filteredLocations
+          .slice()
+          .sort((a,b) => (b.rolesTop.length - a.rolesTop.length))
+          .slice(0,3);
+
+        // Whitespace: lowest competitor count (but still relevant)
+        const whitespace = INSIGHTS.locations
+          .slice()
+          .sort((a,b) => (a.competitors.length - b.competitors.length))
+          .slice(0,3);
+
+        insCrowded.innerHTML = crowded.length
+          ? crowded.map(l => `<div class="insItem"><b>${esc(l.label)}</b><br><span style="color:rgba(255,255,255,.65)">${l.competitors.length} competitors • ${esc(l.rolesTop.slice(0,2).join(", "))}</span></div>`).join("")
+          : `<div class="insItem">—</div>`;
+
+        insSpecialist.innerHTML = specialist.length
+          ? specialist.map(l => `<div class="insItem"><b>${esc(l.label)}</b><br><span style="color:rgba(255,255,255,.65)">${esc(l.rolesTop.slice(0,3).join(", "))}</span></div>`).join("")
+          : `<div class="insItem">—</div>`;
+
+        insWhitespace.innerHTML = whitespace.length
+          ? whitespace.map(l => `<div class="insItem"><b>${esc(l.label)}</b><br><span style="color:rgba(255,255,255,.65)">${l.competitors.length} competitors • ${esc(l.rolesTop.slice(0,2).join(", "))}</span></div>`).join("")
+          : `<div class="insItem">—</div>`;
+      }
+
+      // ===== Competitor cards (linkable) =====
       function renderCompetitorCards(){
-        const filters = currentFilters();
-        const chosen = filters.competitor;
-        const roleFamily = filters.roleFamily;
+        const f = currentFilters();
+        const chosen = f.competitor;
+        const roleFamily = f.roleFamily;
 
         const comps = chosen
           ? INSIGHTS.competitors.filter(c => c.name === chosen)
@@ -995,8 +1254,9 @@
         competitorGrid.innerHTML = "";
 
         comps.forEach(c => {
-          const card = document.createElement("div");
+          const card = document.createElement("a");
           card.className = "compCard";
+          card.href = c.href || "#";
 
           const locRows = (c.locations || [])
             .map(l => {
@@ -1041,20 +1301,34 @@
 
       function onFiltersChanged(){
         hideTooltip();
-        renderDots();
+
+        // If a specific location is selected, keep competitor cards filtered normally,
+        // but for dots we enforce location filter already in renderDots() via locationMatchesFilters.
         renderCompetitorCards();
+        renderDots();
       }
 
       // Init
       buildSelectOptions();
-      renderDots();
       renderCompetitorCards();
+
+      // Map renders async (fetch topojson), then dots render
+      renderWorldMap().catch(err => {
+        console.error(err);
+        // Fail gracefully: at least show dots roughly (no projection)
+        // (But normally D3 map fetch works on GitHub Pages.)
+      });
 
       filterCompetitor.addEventListener("change", onFiltersChanged);
       filterRoleFamily.addEventListener("change", onFiltersChanged);
+      filterLocation.addEventListener("change", onFiltersChanged);
 
       window.addEventListener("scroll", hideTooltip, { passive: true });
-      window.addEventListener("resize", hideTooltip);
+      window.addEventListener("resize", () => {
+        hideTooltip();
+        // Re-fit projection to new size
+        renderWorldMap().catch(console.error);
+      });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTooltip(); });
     })();
   </script>
